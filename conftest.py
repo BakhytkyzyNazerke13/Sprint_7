@@ -1,7 +1,7 @@
 import pytest
 
 from helpers.courier_api import CourierApi
-from helpers.generators import generate_courier_payload
+from helpers.generators import generate_courier_payload, get_credentials
 from helpers.orders_api import OrdersApi
 
 
@@ -21,6 +21,13 @@ def registered_courier(courier_payload):
     """Уже созданный курьер"""
     CourierApi.create(courier_payload)
     return courier_payload
+
+
+@pytest.fixture
+def courier_id(registered_courier):
+    """id созданного курьера. Сам курьер удаляется после теста в courier_payload"""
+    response = CourierApi.login(get_credentials(registered_courier))
+    return response.json()["id"]
 
 
 @pytest.fixture

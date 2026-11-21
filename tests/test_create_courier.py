@@ -1,7 +1,8 @@
 import allure
 import pytest
 
-from data.messages import CREATE_COURIER_NOT_ENOUGH_DATA, LOGIN_ALREADY_USED
+from data.courier_data import COURIER_MISSING_FIELD_DATA, COURIER_MISSING_FIELD_IDS
+from data.messages import CREATE_COURIER_NOT_ENOUGH_DATA, LOGIN_ALREADY_USED, SUCCESS_RESPONSE
 from helpers.courier_api import CourierApi
 from helpers.generators import generate_random_string
 
@@ -19,7 +20,7 @@ class TestCreateCourier:
     def test_create_courier_returns_ok_true(self, courier_payload):
         response = CourierApi.create(courier_payload)
 
-        assert response.json() == {"ok": True}
+        assert response.json() == SUCCESS_RESPONSE
 
     @allure.title("Нельзя создать двух одинаковых курьеров: код ответа 409")
     def test_create_duplicate_courier_returns_409(self, registered_courier):
@@ -41,17 +42,15 @@ class TestCreateCourier:
         assert response.json()["message"] == LOGIN_ALREADY_USED
 
     @allure.title("Без обязательного поля курьер не создаётся: код ответа 400")
-    @pytest.mark.parametrize("missing_field", ["login", "password"])
-    def test_create_courier_without_required_field_returns_400(self, courier_payload, missing_field):
-        payload = {k: v for k, v in courier_payload.items() if k != missing_field}
+    @pytest.mark.parametrize("payload", COURIER_MISSING_FIELD_DATA, ids=COURIER_MISSING_FIELD_IDS)
+    def test_create_courier_without_required_field_returns_400(self, payload):
         response = CourierApi.create(payload)
 
         assert response.status_code == 400
 
     @allure.title("Без обязательного поля возвращается сообщение об ошибке")
-    @pytest.mark.parametrize("missing_field", ["login", "password"])
-    def test_create_courier_without_required_field_returns_message(self, courier_payload, missing_field):
-        payload = {k: v for k, v in courier_payload.items() if k != missing_field}
+    @pytest.mark.parametrize("payload", COURIER_MISSING_FIELD_DATA, ids=COURIER_MISSING_FIELD_IDS)
+    def test_create_courier_without_required_field_returns_message(self, payload):
         response = CourierApi.create(payload)
 
         assert response.json()["message"] == CREATE_COURIER_NOT_ENOUGH_DATA

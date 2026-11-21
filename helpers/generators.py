@@ -17,6 +17,11 @@ def generate_courier_payload():
     }
 
 
+def get_credentials(courier):
+    """Только логин и пароль (без имени) для авторизации"""
+    return {"login": courier["login"], "password": courier["password"]}
+
+
 def get_date_in(days):
     """Дата через N дней в формате ГГГГ-ММ-ДД"""
     return (datetime.now() + timedelta(days=days)).strftime("%Y-%m-%d")

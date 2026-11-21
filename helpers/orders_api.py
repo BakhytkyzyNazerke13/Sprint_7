@@ -13,8 +13,9 @@ class OrdersApi:
 
     @staticmethod
     @allure.step("Получить список заказов")
-    def get_list():
-        return requests.get(BASE_URL + ORDERS_ENDPOINT)
+    def get_list(courier_id=None):
+        params = {"courierId": courier_id} if courier_id is not None else None
+        return requests.get(BASE_URL + ORDERS_ENDPOINT, params=params)
 
     @staticmethod
     @allure.step("Отменить заказ")
